@@ -1,0 +1,21 @@
+// Living wallpaper: glass objects for the course's subject, over light whose colour follows progress.
+const LOOKS = { mech: 'Mechanical', math: 'Maths', hist: 'History', phys: 'Physics', code: 'Coding', chem: 'Chemistry and biology', elec: 'Electrical', any: 'General' };
+const WORDS = {
+  mech: /mechanic|machine|fixture|\bbiw\b|\bcad\b|catia|solidworks|siemens nx|\bnx\b|\bfea\b|\bfem\b|ansys|gear|weld|truss|beam|friction|manufactur|robot|thermodynamic|\bfluid|strength of material|gd&t|automobile|engine\b|இயந்திர/gi,
+  math: /\bmath|calculus|algebra|geometr|trigonometr|integra(l|tion)|differential|probabilit|statistic|matri(x|ces)|equation|theorem|கணித|கணக்கு/gi,
+  hist: /histor|ancient|empire|chola|pandya|pallava|mughal|\bking|dynast|civili[sz]ation|world war|medieval|archaeolog|temple|வரலாறு|சோழ|பாண்டிய/gi,
+  phys: /physic|quantum|relativity|optics|astronom|cosmolog|universe|\bspace\b|gravity|இயற்பியல்/gi,
+  code: /\bcod(e|ing)|program|python|javascript|\bjava\b|\brust\b|\bhtml|\bcss\b|\breact|algorithm|data structure|software|web dev|machine learning|\bsql\b|\bai\b|c\+\+|c#/gi,
+  chem: /chemi|biolog|organic|molecul|\bcell|genetic|\bdna\b|anatomy|botany|zoolog|nutrition|metallurg|வேதியியல்|உயிரியல்/gi,
+  elec: /electric|electronic|circuit|arduino|esp32|\bvoltage|semiconductor|\bpcb\b|embedded|\bplc\b|transistor|\bmotor|மின்/gi };
+function subject(c) { if (LOOKS[c.look]) return c.look; const body = c.vids.map(v => v.t).join(' | '); let best = 'any', top = 0; for (const k in WORDS) { const n = (c.title.match(WORDS[k]) || []).length * 5 + (body.match(WORDS[k]) || []).length; if (n > top) { top = n; best = k } } return best }
+// x and y in % of the screen, size in vmin-like units, tilt, drift seconds
+const SPOTS = [[74, 5, 210, 14, 34], [-9, 25, 190, -16, 41], [70, 47, 170, 10, 37], [6, 64, 150, 18, 45], [62, 84, 200, -12, 39], [30, 40, 96, -8, 31]];
+const glass = (d, i) => `<svg viewBox="-6 -6 116 118"><defs><linearGradient id="f${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--g1)"/><stop offset=".5" stop-color="var(--g2)"/><stop offset="1" stop-color="var(--g3)"/></linearGradient><linearGradient id="e${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient><clipPath id="c${i}"><path clip-rule="evenodd" d="${d}"/></clipPath><path id="p${i}" fill-rule="evenodd" d="${d}"/></defs>${[6, 5, 4, 3, 2, 1].map(k => `<use href="#p${i}" x="${k * .75}" y="${k}" fill="var(--side)"/>`).join('')}<use href="#p${i}" fill="url(#f${i})"/><g clip-path="url(#c${i})"><use href="#p${i}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6"/></g><use href="#p${i}" fill="none" stroke="url(#e${i})" stroke-width=".9"/></svg>`;
+let shown;
+function wallpaper(c, done) { // done: 0 to 1
+  const w = document.getElementById('wall'), r = document.documentElement.style, mix = a => done <= .5 ? `color-mix(in oklch,${a[1]} ${done * 200}%,${a[0]})` : `color-mix(in oklch,${a[2]} ${(done - .5) * 200}%,${a[1]})`;
+  r.setProperty('--h1', mix(['#1f6bff', '#8a3dff', '#ff7a1c'])); r.setProperty('--h2', mix(['#12b7d9', '#d03fd0', '#ff3f5e'])); r.setProperty('--acc', mix(['#1f55e0', '#7a34dd', '#c2450a']));
+  const s = c ? subject(c) : 'any'; if (shown === s) return; const first = !shown; shown = s; const box = w.querySelector('.objs'), put = () => { box.innerHTML = Object.entries(SHAPES[s]).map(([k, d], i) => { const [x, y, z, t, dur] = SPOTS[i]; return `<div style="left:${x}%;top:${y}%;--z:${z};--t:${t}deg;--d:${dur}s;--i:${i}"><b class="${/gear|nut|bearing|coin/.test(k) ? 'spin' : ''}">${glass(d, i)}</b></div>` }).join(''); box.classList.remove('out') };
+  if (first) put(); else { box.classList.add('out'); setTimeout(put, 420) }
+}
