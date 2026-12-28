@@ -24,13 +24,23 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../Padi.apk
       - name: Wait for the website
         run: for i in $(seq 40); do curl -fs https://roosoufranklin.github.io/padi/notes.js | grep -q PadiApp && exit 0; sleep 10; done; echo "The site is not up to date yet"
+      - name: The same YouTube video in ordinary Chrome, for comparison
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/c && cd /tmp/c && npm init -y >/dev/null && npm i puppeteer-core >/dev/null 2>&1
+          cat > c.js <<'J'
+          const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});const g=await b.newPage();await g.goto('https://roosoufranklin.github.io/padi/');const w=ms=>new Promise(r=>setTimeout(r,ms));
+          await g.click('[data-act=add]');await w(800);await g.type('#url','https://www.youtube.com/watch?v=M7lc1UVf-VE');await g.click('[data-act=doadd]');await w(2000);await g.click('.next');await w(8000);await g.click('#play');await w(10000);
+          console.log('chrome youtube',await g.evaluate(()=>document.querySelector('#t0').textContent+' of '+document.querySelector('#t1').textContent+' '+(document.querySelector('#msg')?.innerText||'')));await g.screenshot({path:process.env.O+'/0-chrome.png'});await b.close()})()
+          J
+          O=$GITHUB_WORKSPACE/out node c.js | tee $GITHUB_WORKSPACE/out/chrome.txt
       - name: Allow the emulator to use KVM
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Test on an emulator
         id: test
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 36
           arch: x86_64
           target: google_apis
           profile: pixel_6

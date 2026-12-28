@@ -55,10 +55,10 @@ public class CaptureTest {
             js("document.querySelector('#snap').click()");
             assertTrue("full screen picture", until("document.querySelectorAll('[data-pic]').length===2", 20));
             b = lastPic(); save(b, "5-captured-full.png"); check("full", b);
-            say("back handled " + js("padiBack()")); Thread.sleep(2500); screen("6-after-back.png");
+            say("back handled " + js("padiBack()")); Thread.sleep(2500); screen("6-after-back.png"); Thread.sleep(5000); say("after back " + js("innerWidth+'x'+innerHeight+' scale '+visualViewport.scale+' '+document.body.className")); say("view " + act.web.getWidth() + "x" + act.web.getHeight()); screen("6b-after-back-later.png");
             // Real YouTube. Reported, not required: a data-centre address can be refused.
             js("document.querySelector('#course').click()"); Thread.sleep(500); js("document.querySelector('#sbody [data-act=add]').click()"); Thread.sleep(500);
-            js("document.querySelector('#url').value='https://www.youtube.com/watch?v=aqz-KE-bpKQ';document.querySelector('[data-act=doadd]').click()"); Thread.sleep(1500);
+            js("document.querySelector('#url').value='https://www.youtube.com/watch?v=M7lc1UVf-VE';document.querySelector('[data-act=doadd]').click()"); Thread.sleep(1500);
             js("document.querySelector('.next').click()"); Thread.sleep(9000); js("document.querySelector('#play').click()"); Thread.sleep(12000);
             say("youtube time " + js("document.querySelector('#t0').textContent+' of '+document.querySelector('#t1').textContent+' '+(document.querySelector('#msg')?.innerText||'')")); screen("7-youtube.png");
             js("document.querySelector('#snap').click()"); say("youtube picture " + until("document.querySelectorAll('[data-pic]').length>0", 15) + " " + js("document.querySelector('#hint').textContent"));
