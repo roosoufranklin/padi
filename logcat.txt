@@ -1,0 +1,34 @@
+--------- beginning of main
+12-28 06:38:31.709  1067  1067 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 06:39:02.624  2240  2240 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 06:39:02.631  2240  2240 I AndroidRuntime: Using default boot image
+12-28 06:39:02.653  2240  2240 I AndroidRuntime: Leaving lock profiling enabled
+12-28 06:39:03.260  2240  2240 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-28 06:39:14.888  2318  2527 I chromium: [1228/063914.886175:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-28 06:39:14.888  2318  2527 I chromium: [1228/063914.888896:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-28 06:39:15.772  2318  2545 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-28 06:39:17.549  2318  2694 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-28 06:39:17.780  2561  2590 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-28 06:39:17.789  2561  2590 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-28 06:39:17.802  2561  2590 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-28 06:39:21.513  2776  2776 E chromium: [1228/063921.513357:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-28 06:39:34.672  2318  2377 I PADI    : webview "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36"
+12-28 06:39:41.812  2706  3371 W chromium: [1228/063941.802238:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-28 06:39:41.812  2706  3371 W chromium: 
+12-28 06:39:49.300  2318  2377 I PADI    : test video plays true
+12-28 06:39:50.885  2706  3558 W chromium: [1228/063950.885519:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-28 06:39:50.885  2706  3558 W chromium: 
+12-28 06:39:54.436  2318  2318 I chromium: [INFO:CONSOLE(87)] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://roosoufranklin.github.io/padi/app.js (87)
+12-28 06:39:57.546  2318  2377 I PADI    : portrait 997x561 f82400 3efb00 1a22ff fefefe
+12-28 06:40:07.462  2318  2377 I PADI    : full "866x412 plain less cine"
+12-28 06:40:11.285  2318  2318 I chromium: [INFO:CONSOLE(87)] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://roosoufranklin.github.io/padi/app.js (87)
+12-28 06:40:14.070  2318  2377 I PADI    : full 1600x899 f82400 3efb00 1a22ff fefefe
+12-28 06:40:14.713  2318  2377 I PADI    : back handled true
+12-28 06:40:24.756  2318  2377 I PADI    : after back "412x842 scale 1 plain less"
+12-28 06:40:24.756  2318  2377 I PADI    : view 1080x2209
+12-28 06:40:40.765  2318  2318 I chromium: [INFO:CONSOLE(148)] "Unrecognized feature: 'web-share'.", source: https://www.youtube.com/s/player/4c4e7363/www-widgetapi.vflset/www-widgetapi.js (148)
+12-28 06:40:45.081  2318  2318 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-28 06:41:00.522  2318  2377 I PADI    : youtube time "0:00 of 22:24 YouTube will not play this one here. Usually the owner has blocked it in other apps (code 150).\n\nOpen on YouTube"
+12-28 06:41:02.364  2318  2318 I chromium: [INFO:CONSOLE(87)] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://roosoufranklin.github.io/padi/app.js (87)
+12-28 06:41:03.098  2318  2377 I PADI    : youtube picture true "Saved at 0:00"
+12-28 06:41:06.060  2240  2240 I AndroidRuntime: VM exiting with result code 0.

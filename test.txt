@@ -1,0 +1,8 @@
+
+app.padi.CaptureTest:.
+
+Time: 113.056
+
+OK (1 test)
+
+

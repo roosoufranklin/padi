@@ -1,0 +1,10 @@
+webview "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36"
+test video plays true
+portrait 997x561 f82400 3efb00 1a22ff fefefe
+full "866x412 plain less cine"
+full 1600x899 f82400 3efb00 1a22ff fefefe
+back handled true
+after back "412x842 scale 1 plain less"
+view 1080x2209
+youtube time "0:00 of 22:24 YouTube will not play this one here. Usually the owner has blocked it in other apps (code 150).\n\nOpen on YouTube"
+youtube picture true "Saved at 0:00"
