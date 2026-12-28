@@ -6,7 +6,7 @@ const mmss = s => { s = Math.max(0, Math.floor(s || 0)); const H = Math.floor(s 
 const I = { play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>', pause: '<svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>', full: '<svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4v2H6v3zm11-5h4a1 1 0 0 1 1 1v4h-2V6h-3zM4 15h2v3h3v2H5a1 1 0 0 1-1-1zm14 0h2v4a1 1 0 0 1-1 1h-4v-2h3z"/></svg>', tick: '<svg class="tick" viewBox="0 0 24 24" aria-label="Done" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ v: 1, courses: [], cur: 0, sheets: {}, quiz: {}, days: {}, set: { key: '', model: 'gemini-3.8-flash', lang: 'English', goal: 60 } });
+const fresh = () => ({ v: 1, courses: [], cur: 0, sheets: {}, quiz: {}, days: {}, set: { key: '', model: 'gemini-3.8-flash', lang: 'English', goal: 60, fx: 'auto' } });
 let S = fresh(); try { const r = JSON.parse(localStorage.getItem(KEY)); if (r?.v === 1) S = { ...S, ...r, set: { ...S.set, ...r.set } } } catch {}
 let warned = 0; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { if (!warned++) toast('This browser is not saving your progress') } };
 const C = () => S.courses[S.cur];
@@ -58,7 +58,7 @@ function vLesson(i) {
   app.innerHTML = `<div class="lesson"><div id="stage"><div id="vid"></div><div id="ctl"><div id="seek" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0"><canvas></canvas><i></i></div><div class="time"><span id="t0">0:00</span><span id="t1"></span></div><div class="bar"><button data-act="rate" id="rate" aria-label="Speed">1x</button><button data-act="skip" data-s="-10" aria-label="Back 10 seconds">−10</button><button data-act="play" id="play" aria-label="Play">${I.play}</button><button data-act="skip" data-s="10" aria-label="Forward 10 seconds">+10</button><button data-act="full" aria-label="Full screen">${I.full}</button></div></div></div>
   <div class="tile tt" style="padding:20px"><p class="dim">Lesson ${i + 1} of ${c.vids.length}</p><h1 id="vt">${h(v.t)}</h1><div class="btns"><button class="btn ${v.done ? 'soft' : ''}" data-act="done">${v.done ? 'Mark as not done' : 'Mark as done'}</button>${c.vids[i + 1] ? `<button class="btn soft" data-act="open" data-i="${i + 1}">Next lesson</button>` : ''}</div></div><div id="cs"></div></div>`;
   P = new Player(c, v, i); sheetView(v);
-  const sk = $('#seek'), at = e => { const r = sk.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (v.dur || 0) }; let dr = 0;
+  const sk = $('#seek'), at = e => { const r = sk.getBoundingClientRect(); return Math.max(0, Math.min(1, down() ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width)) * (v.dur || 0) }; let dr = 0;
   sk.onpointerdown = e => { if (!v.dur) return; dr = 1; sk.setPointerCapture(e.pointerId); P.drag = at(e); P.paint() }; sk.onpointermove = e => { if (dr) { P.drag = at(e); P.paint() } }; sk.onpointerup = () => { if (dr) { dr = 0; P.seek(P.drag); P.drag = null } }; sk.onpointercancel = () => { dr = 0; P.drag = null };
   sk.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); P.seek(P.t + d) } };
 }
@@ -80,15 +80,30 @@ function quizView(v) {
 function vEmpty() { app.innerHTML = `<div class="empty in"><div class="tile orb" aria-hidden="true">${I.play}</div><div class="tile box" style="--i:1"><h1>One playlist. Nothing else.</h1><p class="dim" style="--i:2">Paste a YouTube playlist. You get the lessons, a percentage, and a cheat sheet for every video. No feed, no comments, no Shorts.</p><div class="btns" style="--i:3"><button class="btn red" data-act="add">Add a playlist</button><button class="btn soft" data-act="demo">Try the sample</button></div></div></div>`; }
 
 function paint() {
-  const r = location.hash.slice(1), c = C(), les = /^lesson-(\d+)$/.exec(r); P?.kill(); P = null; const sh = { '#lessons': '4% 10%', '#sheets': '6% 13%' }[location.hash] || (/lesson-/.test(location.hash) ? '0 -10%' : '0 0'); $('#wall .glow').style.translate = $('.objs').style.translate = sh; document.body.classList.remove('playing'); wallpaper(c, c ? pct(c) / 100 : 0);
+  const r = location.hash.slice(1), c = C(), les = /^lesson-(\d+)$/.exec(r); P?.kill(); P = null; document.body.classList.toggle('plain', !!c && !['', 'today'].includes(r)); if (!les) cine(false); document.body.classList.remove('playing'); wallpaper(c, c ? pct(c) / 100 : 0);
   $('#cname').textContent = c ? c.title : 'Padi'; document.body.classList.toggle('less', !!les || !c);
   if (!c) return vEmpty(); if (les) return vLesson(+les[1] - 1);
   const k = Math.max(0, ['today', 'lessons', 'sheets'].indexOf(r)); $('#pill').style.translate = k * 100 + '%'; document.querySelectorAll('#nav a').forEach((a, i) => { a.classList.toggle('on', i === k); i === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
   [vToday, vLessons, vSheets][k]();
 }
-let to = ''; function render() { const f = () => { paint(); scrollTo(0, 0); if (to === 'sheet') { $('#cs')?.scrollIntoView() } to = '' }; if (view !== location.hash && document.startViewTransition && !calm.matches) document.startViewTransition(f); else f(); view = location.hash }
+let to = ''; function render() { const f = () => { paint(); scrollTo(0, 0); if (to === 'sheet') { $('#cs')?.scrollIntoView() } to = '' }; f(); view = location.hash }
 const go = r => { if (location.hash === '#' + r) render(); else location.hash = r };
 addEventListener('hashchange', render);
+
+/* ---------- full screen ---------- */
+const side = matchMedia('(min-aspect-ratio:195/100) and (max-height:560px)'), wide = matchMedia('(orientation:landscape) and (max-height:560px)');
+const down = () => side.matches && document.body.classList.contains('cine');
+let turned = false, idle;
+const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (document.body.classList.contains('cine')) idle = setTimeout(() => { if (P?.on) document.body.classList.add('idle') }, 3500) };
+async function cine(on, byTurn) {
+  const b = document.body.classList; if (b.contains('cine') === on) return; b.toggle('cine', on); turned = on && !!byTurn; wake(); P?.paint();
+  $('[data-act=full]')?.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (!byTurn) await screen.orientation?.lock?.('landscape') } else { screen.orientation?.unlock?.(); if (document.fullscreenElement) await document.exitFullscreen(); scrollTo(0, 0) } } catch {}
+  P?.paint();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) cine(false) });
+wide.addEventListener('change', () => { if (!P) return; if (wide.matches) cine(true, true); else if (turned) cine(false) }); side.addEventListener('change', () => P?.paint());
+for (const k of ['pointerdown', 'pointermove', 'keydown']) addEventListener(k, () => { if (document.body.classList.contains('cine')) wake() }, { passive: true });
 
 /* ---------- player ---------- */
 let api; const yt = () => api ||= new Promise((ok, no) => { if (window.YT?.Player) return ok(); window.onYouTubeIframeAPIReady = () => ok(); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; no(Error('YouTube could not be reached from here')) }; document.head.append(s); setTimeout(() => { if (!window.YT?.Player) { api = null; no(Error('YouTube took too long to answer')) } }, 15000) });
@@ -119,9 +134,9 @@ class Player {
     if (v.dur) { const N = Math.ceil(v.dur / 5), m = (v.map || '').padEnd(N, '0').slice(0, N).split(''), b = Math.min(N - 1, Math.floor(this.t / 5)); if (m[b] !== '1') { m[b] = '1'; v.map = m.join(''); save() } }
     if (n - (this.sv || 0) > 4000) { this.sv = n; save() } this.paint(); if (this.c.demo && this.t >= v.dur) this.end();
   }
-  end() { this.on = false; this.v.pos = 0; if (document.fullscreenElement) document.exitFullscreen(); if (this.y) { this.y.stopVideo() } this.t = 0; this.btn(); this.paint(); const near = seen(this.v) >= .8; if (!this.v.done && near) finish(this); else if (!this.v.done) toast('You skipped a lot, so this one is not marked as done'); save() }
-  btn() { const b = $('#play'); if (b) { b.innerHTML = this.on ? I.pause : I.play; b.classList.toggle('on', this.on); $('#stage').classList.toggle('run', this.on); document.body.classList.toggle('playing', this.on); b.setAttribute('aria-label', this.on ? 'Pause' : 'Play') } }
-  paint() { const e = $('#seek'); if (!e || this.dead) return; const t = this.drag ?? this.t; track(e.firstChild, this.v.dur, this.v.map); e.lastChild.style.left = (this.v.dur ? t / this.v.dur * 100 : 0) + '%'; $('#t0').textContent = mmss(t); $('#t1').textContent = this.v.dur ? mmss(this.v.dur) : ''; e.setAttribute('aria-valuemax', Math.round(this.v.dur || 0)); e.setAttribute('aria-valuenow', Math.round(t)); e.setAttribute('aria-valuetext', mmss(t)) }
+  end() { this.on = false; this.v.pos = 0; cine(false); if (this.y) { this.y.stopVideo() } this.t = 0; this.btn(); this.paint(); const near = seen(this.v) >= .8; if (!this.v.done && near) finish(this); else if (!this.v.done) toast('You skipped a lot, so this one is not marked as done'); save() }
+  btn() { const b = $('#play'); if (b) { b.innerHTML = this.on ? I.pause : I.play; b.classList.toggle('on', this.on); $('#stage').classList.toggle('run', this.on); document.body.classList.toggle('playing', this.on); wake(); b.setAttribute('aria-label', this.on ? 'Pause' : 'Play') } }
+  paint() { const e = $('#seek'); if (!e || this.dead) return; const t = this.drag ?? this.t; track(e.firstChild, this.v.dur, this.v.map, down()); const p = (this.v.dur ? t / this.v.dur * 100 : 0) + '%'; e.lastChild.style.left = p; e.lastChild.style.setProperty('--p', p); $('#t0').textContent = mmss(t); $('#t1').textContent = this.v.dur ? mmss(this.v.dur) : ''; e.setAttribute('aria-valuemax', Math.round(this.v.dur || 0)); e.setAttribute('aria-valuenow', Math.round(t)); e.setAttribute('aria-valuetext', mmss(t)) }
   kill() { this.dead = true; clearInterval(this.iv); this.ro.disconnect(); try { this.y?.destroy() } catch {} save() }
 }
 async function finish(p) { p.v.done = 1; save(); wallpaper(p.c, pct(p.c) / 100); await party(); if (P !== p) return; const b = $('[data-act=done]'); b.textContent = 'Mark as not done'; b.classList.add('soft'); toast(pct(p.c) + '% of the playlist done'); if (!S.sheets[p.v.id] && (p.c.demo || S.set.key)) make(p.v, p.i); $('#cs').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) }
@@ -171,7 +186,7 @@ const addView = () => open(`<h2>Add a playlist</h2><label>YouTube playlist link<
 const courses = () => open(`<h2>Your courses</h2><div class="list">${S.courses.map((c, i) => `<button class="row ${i === S.cur ? 'cur' : ''}" style="background-color:${i === S.cur ? 'var(--ink)' : 'var(--tile2)'}" data-act="pick" data-i="${i}"><span class="n num">${pct(c)}</span><span><b>${h(c.title)}</b><span class="dim sm">${c.vids.length} lessons</span></span></button>`).join('')}</div>${C() ? `<label>Wallpaper for this course<select id="look"><option value="">Match the subject (${LOOKS[subject({ ...C(), look: '' })]})</option>${Object.entries(LOOKS).map(([k, n]) => `<option value="${k}" ${C().look === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}<div class="btns"><button class="btn red" data-act="add">Add a playlist</button>${C() ? '<button class="btn soft" data-act="drop">Remove this course</button>' : ''}</div>`);
 function settings(note = '') {
   const s = S.set; open(`<h2>Settings</h2>${note ? `<p style="color:var(--redtext)">${h(note)}</p>` : ''}<label>Gemini API key<input id="key" type="password" autocomplete="off" value="${h(s.key)}" placeholder="Paste your key"></label><p class="dim sm">Needed for automatic cheat sheets. Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is saved only in this browser and sent only to Google.</p>
-  <label>Cheat sheet language<select id="lang">${[['English', 'English'], ['simple Tamil written in Tamil script, keeping technical terms in English', 'தமிழ்'], ['Tanglish: spoken Tamil in English letters, keeping technical terms in English', 'Tanglish']].map(([v, t]) => `<option value="${h(v)}" ${v === s.lang ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Daily goal in minutes<input id="goal" type="number" inputmode="numeric" min="5" max="600" value="${+s.goal}"></label><label>Gemini model<input id="model" value="${h(s.model)}"></label><button class="btn" data-act="saveset">Save</button>
+  <label>Cheat sheet language<select id="lang">${[['English', 'English'], ['simple Tamil written in Tamil script, keeping technical terms in English', 'தமிழ்'], ['Tanglish: spoken Tamil in English letters, keeping technical terms in English', 'Tanglish']].map(([v, t]) => `<option value="${h(v)}" ${v === s.lang ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Daily goal in minutes<input id="goal" type="number" inputmode="numeric" min="5" max="600" value="${+s.goal}"></label><label>Visual effects<select id="fx">${[['auto', 'Automatic'], ['full', 'Full glass'], ['light', 'Light, for slower phones']].map(([k, n]) => `<option value="${k}" ${s.fx === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Gemini model<input id="model" value="${h(s.model)}"></label><button class="btn" data-act="saveset">Save</button>
   <label>Backup<textarea id="bk" placeholder="Paste a backup here to restore it"></textarea></label><div class="btns"><button class="btn soft" data-act="copybk">Copy backup</button><button class="btn soft" data-act="restore">Restore</button></div>`);
 }
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m) } catch { toast('Copying is blocked in this browser') } };
@@ -179,23 +194,25 @@ const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toa
 /* ---------- taps ---------- */
 let sure = 0; const A = {
   open: b => { to = b.dataset.to || ''; close(); go('lesson-' + (+b.dataset.i + 1)) }, play: () => P?.toggle(), skip: b => P?.seek(P.t + +b.dataset.s), rate: () => P?.speed(),
-  full: async () => { if (document.fullscreenElement) return document.exitFullscreen(); try { await $('#stage').requestFullscreen(); await screen.orientation?.lock?.('landscape') } catch {} },
+  full: () => cine(!document.body.classList.contains('cine')),
   done: b => { const v = P.v; if (v.done) { v.done = 0; save(); wallpaper(P.c, pct(P.c) / 100); b.textContent = 'Mark as done'; b.classList.remove('soft') } else { if (P.on) P.toggle(); finish(P) } },
   gen: () => make(P.v), regen: () => { delete S.sheets[P.v.id]; make(P.v); sheetView(P.v) }, flip: b => { b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); navigator.vibrate?.(6) },
   ans: b => { const v = P.v, k = +b.dataset.k, o = +b.dataset.o; S.quiz[v.id][k] = o; v.qk = k; navigator.vibrate?.(o === S.sheets[v.id].quiz[k].a ? 12 : [30, 40, 30]); save(); quizView(v) }, nextq: () => { P.v.qk++; save(); quizView(P.v) }, requiz: () => { S.quiz[P.v.id] = []; P.v.qk = 0; save(); quizView(P.v) },
   add: addView, doadd: add, demo: () => { addDemo(); go('today') }, courses: () => C() ? courses() : addView(), pick: b => { S.cur = +b.dataset.i; save(); close(); go('today') },
   drop: b => { if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = 'Tap again to remove'; return } sure = 0; S.courses.splice(S.cur, 1); S.cur = 0; save(); close(); go('today') },
-  settings: () => settings(), saveset: () => { S.set = { key: $('#key').value.trim(), model: $('#model').value.trim() || 'gemini-3.8-flash', lang: $('#lang').value, goal: Math.max(5, Math.min(600, +$('#goal').value || 60)) }; save(); close(); if (!P) paint(); toast('Saved') },
+  settings: () => settings(), saveset: () => { S.set = { key: $('#key').value.trim(), model: $('#model').value.trim() || 'gemini-3.8-flash', lang: $('#lang').value, fx: $('#fx').value, goal: Math.max(5, Math.min(600, +$('#goal').value || 60)) }; S.slow = 0; save(); effects(); close(); if (!P) paint(); toast('Saved') },
   copybk: () => copy(JSON.stringify({ ...S, set: { ...S.set, key: '' } }), 'Backup copied, without your key'),
   restore: () => { try { const r = JSON.parse($('#bk').value); if (r.v !== 1 || !Array.isArray(r.courses) || !r.courses.every(c => Array.isArray(c.vids))) throw 0; const k = S.set.key; S = { ...fresh(), ...r, set: { ...fresh().set, ...r.set, key: k } }; S.cur = S.courses[S.cur] ? S.cur : 0; save(); close(); go('today'); toast('Backup restored') } catch { toast('That is not a Padi backup') } },
   manual: () => open(`<h2>Without a key</h2><p>Copy the prompt, paste it into the Gemini app, then paste its whole answer here.</p><button class="btn" data-act="cpp">Copy prompt</button><label>Gemini's answer<textarea id="ansr"></textarea></label><button class="btn red" data-act="usea">Use this answer</button>`), cpp: () => copy(prompt(P.v), 'Prompt copied'), usea: () => { try { S.sheets[P.v.id] = parse($('#ansr').value); delete S.quiz[P.v.id]; delete P.v.qk; save(); close(); sheetView(P.v) } catch { toast('That answer is not complete. Copy all of it.') } }, close
 };
-addEventListener('pointermove', e => { const t = e.target.closest?.('.tile'); if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--x', e.clientX - r.left + 'px'); t.style.setProperty('--y', e.clientY - r.top + 'px') } }, { passive: true });
+if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { const t = e.target.closest?.('.tile'); if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--x', e.clientX - r.left + 'px'); t.style.setProperty('--y', e.clientY - r.top + 'px') } }, { passive: true });
 addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act]?.(b) });
 addEventListener('change', e => { if (e.target.id === 'look') { C().look = e.target.value; save(); wallpaper(C(), pct(C()) / 100) } });
-addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (P && e.key === ' ' && !e.target.closest('button,input,textarea,select,a')) { e.preventDefault(); P.toggle() } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('cine')) cine(false); else close() } if (P && e.key === 'f' && !e.target.closest('input,textarea,select')) A.full(); if (P && e.key === ' ' && !e.target.closest('button,input,textarea,select,a')) { e.preventDefault(); P.toggle() } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 // Inside claude.ai the YouTube player is blocked, so that copy opens on the sample.
 if (!S.courses.length && /claude/.test(location.hostname + document.referrer)) addDemo();
+const effects = () => document.body.classList.toggle('light', S.set.fx === 'light' || S.set.fx === 'auto' && !!S.slow);
+effects(); watchFrames(() => { if (S.set.fx !== 'auto') return; S.slow = 1; save(); effects() });
 render(); if ('serviceWorker' in navigator && /^http/.test(location.protocol) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
