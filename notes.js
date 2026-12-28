@@ -44,3 +44,8 @@ function pair(files, marks, known) { // known: was the video playing at this mom
   for (const x of F) if (x.at) { const m = left.filter(m => x.at >= m.w - 2500 && x.at <= m.w + 90000).sort((a, b) => b.w - a.w)[0]; if (m) { x.m = m; left.splice(left.indexOf(m), 1) } }
   for (const x of F) { if (!x.m && !(x.at && known(x.at))) x.m = left.shift(); out.push(x) } return out;
 }
+
+/* ---------- inside the Android app ---------- */
+const phoneApp = window.PadiApp ? { n: 0, wait: {}, tell: m => window.PadiApp.postMessage(JSON.stringify(m)),
+  shot: el => new Promise((ok, no) => { const id = ++phoneApp.n, r = el.getBoundingClientRect(); phoneApp.wait[id] = { ok, no }; setTimeout(() => { if (phoneApp.wait[id]) { delete phoneApp.wait[id]; no(Error('The screenshot took too long. Tap again.')) } }, 8000); phoneApp.tell({ a: 'shot', id, l: r.left, t: r.top, w: r.width, h: r.height, W: innerWidth }) }) } : null;
+if (phoneApp) window.PadiApp.onmessage = e => { const m = JSON.parse(e.data), w = phoneApp.wait[m.id]; if (!w) return; delete phoneApp.wait[m.id]; if (m.error || !m.data) return w.no(Error(m.error === 'offscreen' ? 'Scroll up so the video is on screen' : m.error === 'blank' ? 'That came out black. Let the video play for a second, then tap again.' : 'That did not work. Tap again.')); w.ok(new Blob([Uint8Array.from(atob(m.data), c => c.charCodeAt(0))], { type: 'image/jpeg' })) };

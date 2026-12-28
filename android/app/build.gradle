@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.padi'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.padi'
+        minSdk 29
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    // One fixed key, so a newer APK installs over an older one. It is public, so only install Padi from this repo's Releases page.
+    signingConfigs { debug { storeFile file('padi.keystore'); storePassword 'padipadi'; keyAlias 'padi'; keyPassword 'padipadi' } }
+    buildTypes { release { signingConfig signingConfigs.debug; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

@@ -1,0 +1,48 @@
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: android
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - name: Build
+        run: |
+          set -o pipefail; mkdir -p out
+          cd android && gradle --no-daemon assembleRelease assembleDebug assembleDebugAndroidTest 2>&1 | tee ../out/build.txt
+          cp app/build/outputs/apk/release/app-release.apk ../Padi.apk
+      - name: Wait for the website
+        run: for i in $(seq 40); do curl -fs https://roosoufranklin.github.io/padi/notes.js | grep -q PadiApp && exit 0; sleep 10; done; echo "The site is not up to date yet"
+      - name: Allow the emulator to use KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on an emulator
+        id: test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: bash android/emulator.sh
+      - name: Release
+        if: steps.test.outcome == 'success'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v1.${{ github.run_number }}" Padi.apk --title "Padi 1.${{ github.run_number }}" --notes "Android app. Download Padi.apk and open it." --latest
+      - name: Keep the test pictures
+        if: always()
+        run: |
+          tail -c 30000 out/build.txt > out/b && mv out/b out/build.txt; mkdir -p /tmp/r && cp -r out/. /tmp/r; echo "${{ job.status }} run ${{ github.run_number }} ${{ github.sha }}" > /tmp/r/status.txt
+          cd /tmp/r && git init -q && git checkout -q -b test-results && git add -A && git -c user.name=padi -c user.email=padi@users.noreply.github.com commit -qm "Test run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results

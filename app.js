@@ -78,7 +78,7 @@ const mine = v => S.notes[v.id] ||= [], waiting = v => mine(v).filter(n => n.wai
 function notesView(v) {
   const e = $('#notes'); if (!e || P?.v !== v) return; urls.forEach(URL.revokeObjectURL); urls = [];
   const L = [...mine(v).map((n, i) => ({ ...n, i })), ...(S.sheets[v.id]?.tl || []).map(([t, x]) => ({ t, x, ai: 1 }))].sort((a, b) => a.t - b.t || (a.ai ? -1 : 1)), w = waiting(v).length;
-  e.innerHTML = `<div class="nh"><h2>Notes</h2>${w || !canGrab ? `<button class="btn ${w ? 'red' : 'soft'}" data-act="addpic">${w ? `Add ${w} screenshot${w > 1 ? 's' : ''}` : 'Add pictures'}</button>` : ''}</div>${L.length ? `<ol class="tl">${L.map(n => `<li class="${n.ai ? 'ai' : ''}"><button class="at" data-act="jump" data-t="${+n.t}" aria-label="Play from ${mmss(n.t)}">${mmss(n.t)}</button><div>${n.img ? `<button class="pic" data-act="zoom" data-id="${h(n.id)}"><img data-pic="${h(n.id)}" alt="Screenshot at ${mmss(n.t)}"></button>` : n.wait ? `<button class="slot" data-act="addpic" data-id="${h(n.id)}">${I.cam}<span>Add the screenshot for ${mmss(n.t)}</span></button>` : ''}${n.ai ? `<p>${h(n.x)}</p>` : `<div class="cap"><textarea rows="1" data-note="${h(n.id)}" aria-label="Note at ${mmss(n.t)}" placeholder="Add a caption">${h(n.x)}</textarea><button data-act="delnote" data-id="${h(n.id)}" aria-label="Delete this note"><svg viewBox="0 0 24 24"><path d="M6.7 5.3 12 10.6l5.3-5.3 1.4 1.4L13.4 12l5.3 5.3-1.4 1.4L12 13.4l-5.3 5.3-1.4-1.4L10.6 12 5.3 6.7z"/></svg></button></div>`}</div></li>`).join('')}</ol>` : `<p class="dim">Tap the camera under the video. The screenshot lands here at its time in the video.</p>`}<button class="btn soft" data-act="write">Write a note at this moment</button>`;
+  e.innerHTML = `<div class="nh"><h2>Notes</h2>${w || !canGrab && !phoneApp ? `<button class="btn ${w ? 'red' : 'soft'}" data-act="addpic">${w ? `Add ${w} screenshot${w > 1 ? 's' : ''}` : 'Add pictures'}</button>` : ''}</div>${L.length ? `<ol class="tl">${L.map(n => `<li class="${n.ai ? 'ai' : ''}"><button class="at" data-act="jump" data-t="${+n.t}" aria-label="Play from ${mmss(n.t)}">${mmss(n.t)}</button><div>${n.img ? `<button class="pic" data-act="zoom" data-id="${h(n.id)}"><img data-pic="${h(n.id)}" alt="Screenshot at ${mmss(n.t)}"></button>` : n.wait ? `<button class="slot" data-act="addpic" data-id="${h(n.id)}">${I.cam}<span>Add the screenshot for ${mmss(n.t)}</span></button>` : ''}${n.ai ? `<p>${h(n.x)}</p>` : `<div class="cap"><textarea rows="1" data-note="${h(n.id)}" aria-label="Note at ${mmss(n.t)}" placeholder="Add a caption">${h(n.x)}</textarea><button data-act="delnote" data-id="${h(n.id)}" aria-label="Delete this note"><svg viewBox="0 0 24 24"><path d="M6.7 5.3 12 10.6l5.3-5.3 1.4 1.4L13.4 12l5.3 5.3-1.4 1.4L12 13.4l-5.3 5.3-1.4-1.4L10.6 12 5.3 6.7z"/></svg></button></div>`}</div></li>`).join('')}</ol>` : `<p class="dim">Tap the camera under the video. The screenshot lands here at its time in the video.</p>`}<button class="btn soft" data-act="write">Write a note at this moment</button>`;
   e.querySelectorAll('[data-pic]').forEach(async m => { try { const b = await pics.get(m.dataset.pic); if (!b) throw 0; const u = URL.createObjectURL(b); if (!m.isConnected) return URL.revokeObjectURL(u); urls.push(u); m.src = u } catch { m.closest('.pic').outerHTML = '<p class="dim sm">This picture is not on this device.</p>' } });
 }
 const newNote = (v, t, o) => { const n = { id: v.id + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Math.floor(t), w: Date.now(), x: '', ...o }; mine(v).push(n); return n };
@@ -88,8 +88,8 @@ const flash = () => { const b = $('#snap'); b?.animate?.([{ scale: .8 }, { scale
 let grabbing = 0;
 async function snap() {
   if (!P || grabbing) return; const p = P, v = p.v; wake();
-  if (canGrab) {
-    grabbing = 1; try { const live = tab.v?.srcObject?.active, t0 = p.t; if (!live) hint('Choose this tab, then Share. It asks once per lesson.'); await tab.open(); if (P !== p) return tab.close(); hint(''); const t = live ? t0 : p.t, b = await tab.shot($('#vid')), n = newNote(v, t, { img: 1 }); try { await pics.put(n.id, b) } catch (e) { S.notes[v.id] = mine(v).filter(x => x !== n); throw Error('This browser would not store the picture') } save(); flash(); notesView(v); hint('Saved at ' + mmss(t), 2200) }
+  if (canGrab || phoneApp) {
+    grabbing = 1; try { const live = phoneApp || tab.v?.srcObject?.active, t0 = p.t; if (!live) hint('Choose this tab, then Share. It asks once per lesson.'); if (!phoneApp) await tab.open(); if (P !== p) return tab.close(); hint(''); const t = live ? t0 : p.t, b = await (phoneApp || tab).shot($('#vid')), n = newNote(v, t, { img: 1 }); try { await pics.put(n.id, b) } catch (e) { S.notes[v.id] = mine(v).filter(x => x !== n); throw Error('This browser would not store the picture') } save(); flash(); notesView(v); hint('Saved at ' + mmss(t), 2200) }
     catch (e) { hint(e.name === 'NotAllowedError' ? 'Not shared, so nothing was captured' : e.message, 4000) } finally { grabbing = 0 } return
   }
   const last = waiting(v).at(-1); if (last && Date.now() - last.w < 1500) return;
@@ -134,6 +134,7 @@ const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle);
 async function cine(on, byTurn) {
   const b = document.body.classList; if (b.contains('cine') === on) return; b.toggle('cine', on); turned = on && !!byTurn; wake(); P?.paint();
   $('[data-act=full]')?.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  if (phoneApp) { phoneApp.tell({ a: 'full', on, turn: !!byTurn }); if (!on) scrollTo(0, 0); return }
   try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (!byTurn) await screen.orientation?.lock?.('landscape') } else { screen.orientation?.unlock?.(); if (document.fullscreenElement) await document.exitFullscreen(); scrollTo(0, 0) } } catch {}
   P?.paint();
 }
@@ -172,9 +173,9 @@ class Player {
     if (n - (this.sv || 0) > 4000) { this.sv = n; save() } this.paint(); if (this.c.demo && this.t >= v.dur) this.end();
   }
   end() { this.on = false; this.v.pos = 0; cine(false); if (this.y) { this.y.stopVideo() } this.t = 0; this.btn(); this.paint(); const near = seen(this.v) >= .8; if (!this.v.done && near) finish(this); else if (!this.v.done) toast('You skipped a lot, so this one is not marked as done'); save() }
-  btn() { const b = $('#play'); if (b) { b.innerHTML = this.on ? I.pause : I.play; b.classList.toggle('on', this.on); $('#stage').classList.toggle('run', this.on); document.body.classList.toggle('playing', this.on); wake(); b.setAttribute('aria-label', this.on ? 'Pause' : 'Play') } }
+  btn() { const b = $('#play'); if (b) { b.innerHTML = this.on ? I.pause : I.play; b.classList.toggle('on', this.on); $('#stage').classList.toggle('run', this.on); document.body.classList.toggle('playing', this.on); phoneApp?.tell({ a: 'awake', on: this.on }); wake(); b.setAttribute('aria-label', this.on ? 'Pause' : 'Play') } }
   paint() { const e = $('#seek'); if (!e || this.dead) return; const t = this.drag ?? this.t; track(e.firstChild, this.v.dur, this.v.map, down()); const p = (this.v.dur ? t / this.v.dur * 100 : 0) + '%'; e.lastChild.style.left = p; e.lastChild.style.setProperty('--p', p); $('#t0').textContent = mmss(t); $('#t1').textContent = this.v.dur ? mmss(this.v.dur) : ''; e.setAttribute('aria-valuemax', Math.round(this.v.dur || 0)); e.setAttribute('aria-valuenow', Math.round(t)); e.setAttribute('aria-valuetext', mmss(t)) }
-  kill() { this.dead = true; tab.close(); unready(); clearInterval(this.iv); this.ro.disconnect(); try { this.y?.destroy() } catch {} save() }
+  kill() { this.dead = true; phoneApp?.tell({ a: 'awake', on: false }); tab.close(); unready(); clearInterval(this.iv); this.ro.disconnect(); try { this.y?.destroy() } catch {} save() }
 }
 async function finish(p) { p.v.done = 1; save(); wallpaper(p.c, pct(p.c) / 100); await party(); if (P !== p) return; const b = $('[data-act=done]'); b.textContent = 'Mark as not done'; b.classList.add('soft'); toast(pct(p.c) + '% of the playlist done'); if (!S.sheets[p.v.id] && (p.c.demo || S.set.key)) make(p.v, p.i); $('#cs').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) }
 
@@ -227,6 +228,8 @@ function settings(note = '') {
   <label>Backup<textarea id="bk" placeholder="Paste a backup here to restore it"></textarea></label><div class="btns"><button class="btn soft" data-act="copybk">Copy backup</button><button class="btn soft" data-act="restore">Restore</button></div>`);
 }
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m) } catch { toast('Copying is blocked in this browser') } };
+
+window.padiBack = () => { const b = document.body.classList; if (b.contains('open')) { close(); return true } if (b.contains('cine')) { cine(false); return true } return false };
 
 /* ---------- taps ---------- */
 let sure = 0; const A = {
