@@ -21,4 +21,5 @@ Without a key: open a lesson, choose "Do it without a key", and paste the prompt
 - `app.js`: screens, player, playlist import, cheat sheets
 - `wall.js`, `shapes.js`: the wallpaper; `tools/shapes.py` makes `shapes.js`
 - `motion.js`, `style.css`: animation and look
+- `notes.js`: screenshots in notes. Pictures are stored in the browser (IndexedDB), not in the backup text.
 - `demo.js`: the sample course

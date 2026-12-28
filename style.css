@@ -120,3 +120,15 @@ label{display:grid;gap:7px;font-size:14px;color:var(--dim)}input,select,textarea
 .cine #seek i,.cine.idle #seek i{display:block;left:2px!important;margin:-12px 0 0;top:var(--p)}
 .cine .bar,.cine.idle .bar{grid-column:2;grid-row:1;display:flex;flex-direction:column-reverse;justify-content:space-evenly;align-items:center;gap:4px}.cine .bar button{height:auto;flex:0 1 54px;min-height:40px;width:min(100%,64px);min-width:0;padding:0}.cine .bar #play{width:min(100%,64px);flex-basis:64px}.cine .bar [data-act=skip],.cine .bar #rate{display:grid}
 .cine .time,.cine.idle .time{grid-column:2;grid-row:2;display:grid;justify-content:center;gap:0;font-size:13px}.cine .time #t0::after{content:""}}
+/* Notes and screenshots */
+.lesson{position:static}#hint{margin:0;text-align:center;font-weight:500;font-size:15px;display:none}.say #hint{display:block}
+#guide{position:absolute;background:#00e5a0;display:none;z-index:4}.ready #guide{display:block}.cine #guide{display:none}
+#snap svg{width:24px;height:24px}.nh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;min-height:48px}.nh h2{font-size:24px}#notes>.btn{margin-top:18px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:18px}.tl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:start}.tl p{padding-top:8px}
+.at{min-height:40px;border-radius:14px;background:var(--tile2);font:500 14px GeistMono,monospace;text-align:center}
+.pic{display:block;width:100%;border-radius:18px;overflow:hidden;background:var(--tile2)}.pic img{display:block;width:100%;height:auto;min-height:60px}
+.slot{width:100%;min-height:92px;border-radius:18px;border:1.5px dashed currentColor;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:12px;font-size:15px}
+.cap{display:flex;gap:6px;align-items:start}.cap textarea{min-height:44px;padding:9px 4px;background:none;resize:none;field-sizing:content;border-radius:10px}.cap button{min-width:44px;height:44px;display:grid;place-items:center;font-size:14px;color:var(--dim);flex:none}.cap button svg{width:18px;height:18px}.cap .sure{color:var(--redtext);font-weight:500}
+@media(max-width:420px){.bar{gap:4px}.bar button{min-width:44px;padding:0 6px}.bar #play{width:58px}}
+.cine.say #hint{flex:1;color:#fff}.cine.say #seek,.cine.say .time{display:none}.cine.say.idle #hint{display:none}
+@media(min-aspect-ratio:195/100) and (max-height:560px){.cine.say #seek{display:block}.cine.say #hint,.cine.say.idle #hint{display:block;grid-column:2;grid-row:2;font-size:13px;line-height:1.25;padding:0}.cine.say .time{display:none!important}.cine .bar button{min-height:36px}}
